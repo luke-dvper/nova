@@ -7,6 +7,7 @@ App personale per imparare qualsiasi abilità: scrivi cosa vuoi saper fare e ott
 - **Serie e gradi:** punti, giorni di fila e obiettivo giornaliero.
 - **Metodi di studio seri:** appunti chiari per ogni tappa (Cosmo li modifica, li spiega in un altro modo o ne aggiunge, con annulla), slide da scorrere o stampare con le note del relatore, e "Spiega a Cosmo" (il metodo Feynman).
 - **Correzione rapida:** le sfide e le risposte aperte vengono corrette in pochi secondi e ti mostrano come andava risposto.
+- **Voce di Cosmo:** il feed si ascolta con la voce AI gratuita di Gemini; se non risponde, con la migliore voce italiana del telefono.
 - **Dettatura vocale:** il microfono nei campi di testo scrive quello che dici.
 - **Diploma stellare:** superato il test, salvi un'immagine da condividere.
 - **Cinque temi** (Orbita, Nebulosa, Vuoto, Giorno, Carta), cielo con costellazioni vere e Cosmo, l'astronauta che ti accompagna. Piccoli suoni, spegnibili.

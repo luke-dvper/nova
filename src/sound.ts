@@ -51,8 +51,9 @@ export const setSound = (on: boolean) => {
   else if (keepAlive?.paused) keepAlive.play().catch(() => {})
 }
 
-export function play(name: Sound) {
-  if (!enabled || typeof AudioContext === 'undefined') return
+/** Il contesto audio dell'app (creato al primo uso, da chiamare dentro un tocco). */
+export function getAudio(): AudioContext | undefined {
+  if (typeof AudioContext === 'undefined') return undefined
   if (!context) {
     context = new AudioContext()
     // un compressore evita che le note più forti distorcano
@@ -63,6 +64,13 @@ export function play(name: Sound) {
   }
   // Safari sospende l'audio finché non c'è un tocco
   if (context.state !== 'running') context.resume().catch(() => {})
+  return context
+}
+
+export function play(name: Sound) {
+  if (!enabled) return
+  const context = getAudio()
+  if (!context) return
   const now = context.currentTime
   for (const [freq, delay, length, volume, end] of NOTES[name]) {
     const osc = context.createOscillator()

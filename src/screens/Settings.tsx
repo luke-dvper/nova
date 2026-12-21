@@ -78,6 +78,14 @@ export function Settings({ settings, onChange, courses, onImport }: Props) {
         <input type="checkbox" checked={settings.sound} onChange={(e) => onChange((s) => ({ ...s, sound: e.target.checked }))} />
         Suoni dell’app
       </label>
+      <label className="row">
+        <input
+          type="checkbox"
+          checked={settings.voice === 'ai'}
+          onChange={(e) => onChange((s) => ({ ...s, voice: e.target.checked ? 'ai' : 'sistema' }))}
+        />
+        Voce AI di Cosmo (Gemini, serve la chiave Gemini; se non risponde si usa la voce del telefono)
+      </label>
       <h2>Intelligenza artificiale</h2>
       <p className="lead">
         Basta una chiave; con più di una, NOVA passa alla successiva quando finisce il limite gratuito.

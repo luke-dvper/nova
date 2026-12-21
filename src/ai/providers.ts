@@ -200,6 +200,44 @@ export async function ask<T>(
   }
 }
 
+let ttsModel: string | undefined
+
+/** Legge un testo con le voci AI di Gemini (gratis entro i limiti). Restituisce l'audio PCM in base64. */
+export async function speechFrom(key: string, text: string, signal?: AbortSignal): Promise<{ data: string; mime: string }> {
+  const { base } = PROVIDERS.gemini
+  // i nomi dei modelli vocali cambiano spesso: si cerca quello disponibile con la chiave dell'utente
+  let models = ttsModel ? [ttsModel] : []
+  if (!models.length) {
+    const list = await request(`${base}/models?pageSize=200`, 'gemini', key, undefined, signal)
+    models = (list.models ?? [])
+      .filter((m: any) => m.supportedGenerationMethods?.includes('generateContent') && /tts/.test(m.name))
+      .map((m: any) => String(m.name).replace('models/', ''))
+      .sort((a: string, b: string) => Number(a.includes('pro')) - Number(b.includes('pro')) || version(b) - version(a))
+      .slice(0, 3)
+  }
+  if (!models.length) throw new Error('nessun modello vocale disponibile con questa chiave')
+  let failure: unknown
+  for (const model of models) {
+    try {
+      const data = await request(`${base}/models/${model}:generateContent`, 'gemini', key, {
+        contents: [{ parts: [{ text }] }],
+        generationConfig: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } },
+        },
+      }, signal)
+      const audio = (data.candidates?.[0]?.content?.parts ?? []).find((p: any) => p.inlineData)?.inlineData
+      if (!audio?.data) throw new Error('il modello non ha mandato audio')
+      ttsModel = model
+      return { data: audio.data, mime: String(audio.mimeType ?? '') }
+    } catch (e) {
+      failure = e // si prova il modello successivo: ognuno ha il suo limite gratuito
+      if (e instanceof HttpError && (e.status === 401 || e.status === 403)) break
+    }
+  }
+  throw failure
+}
+
 export function explain(error: unknown): string {
   if (error instanceof HttpError) {
     if (error.status === 429) return 'limite gratuito raggiunto, riprova più tardi'

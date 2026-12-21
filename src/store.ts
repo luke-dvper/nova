@@ -17,7 +17,7 @@ function readMemory(data: any): Course['memory'] {
   return memory
 }
 
-const DEFAULTS: Settings = { theme: 'orbita', sound: true, keys: {}, models: {}, preferred: 'gemini' }
+const DEFAULTS: Settings = { theme: 'orbita', sound: true, voice: 'ai', keys: {}, models: {}, preferred: 'gemini' }
 
 function read(key: string): unknown {
   try {
@@ -35,6 +35,7 @@ export function loadSettings(): Settings {
   return {
     theme: THEMES.some((t) => t.id === s.theme) ? s.theme : DEFAULTS.theme,
     sound: s.sound !== false,
+    voice: s.voice === 'sistema' ? 'sistema' : 'ai',
     keys: texts(s.keys),
     models: texts(s.models),
     preferred: PROVIDER_IDS.includes(s.preferred) ? s.preferred : DEFAULTS.preferred,

@@ -1,27 +1,30 @@
 import { useEffect, useRef, useState } from 'react'
 import type { StageProps } from '../App.tsx'
 import { Cosmo } from '../Cosmo.tsx'
-import { play, unlockAudio } from '../sound.ts'
-import type { FeedCard } from '../types.ts'
+import { play } from '../sound.ts'
 import { Star, Top } from '../ui.tsx'
+import { speak, stopVoice, warm } from '../voice.ts'
 
 const LABELS = { idea: 'Idea', esempio: 'Esempio', trucco: 'Trucco', errore: 'Errore da evitare' }
 
-function speak(card: FeedCard | undefined) {
-  if (!('speechSynthesis' in window)) return
-  speechSynthesis.cancel()
-  if (!card) return
-  unlockAudio() // anche la voce tace con l'interruttore silenzioso, se non si cambia categoria
-  const utterance = new SpeechSynthesisUtterance(`${card.title}. ${card.body}`)
-  utterance.lang = 'it-IT'
-  const voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith('it'))
-  if (voice) utterance.voice = voice
-  speechSynthesis.speak(utterance)
-}
+const readable = (card?: { title: string; body: string }) => (card ? `${card.title}. ${card.body}` : undefined)
 
-export function Feed({ course, lesson, index }: StageProps) {
+export function Feed({ course, lesson, index, settings }: StageProps) {
   const [current, setCurrent] = useState(0)
   const [voice, setVoice] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [note, setNote] = useState('')
+  const key = settings.voice === 'ai' ? settings.keys.gemini : undefined
+
+  async function read(at: number) {
+    const text = readable(lesson.feed[at])
+    if (!text) return stopVoice()
+    setLoading(true)
+    const spoken = await speak(text, key)
+    setLoading(false)
+    setNote(spoken.note ?? '')
+    warm(spoken.used === 'ai' ? key : undefined, readable(lesson.feed[at + 1]))
+  }
   const scroller = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -35,19 +38,19 @@ export function Feed({ course, lesson, index }: StageProps) {
     // schermo bloccato o app in secondo piano: la voce si ferma e il pulsante lo dice
     const onHide = () => {
       if (!document.hidden) return
-      speak(undefined)
+      stopVoice()
       setVoice(false)
     }
     document.addEventListener('visibilitychange', onHide)
     return () => {
       observer.disconnect()
       document.removeEventListener('visibilitychange', onHide)
-      speak(undefined)
+      stopVoice()
     }
   }, [])
 
   useEffect(() => {
-    if (voice) speak(lesson.feed[current])
+    if (voice) read(current)
   }, [current]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const first = useRef(true)
@@ -69,8 +72,11 @@ export function Feed({ course, lesson, index }: StageProps) {
   }, [current])
 
   function toggleVoice() {
-    // su iPhone la voce parte solo se richiesta direttamente da un tocco
-    speak(voice ? undefined : lesson.feed[current])
+    // su iPhone l'audio si sblocca solo dentro un tocco: si parte da qui
+    if (voice) {
+      stopVoice()
+      setNote('')
+    } else read(current)
     setVoice(!voice)
   }
 
@@ -81,10 +87,15 @@ export function Feed({ course, lesson, index }: StageProps) {
         title="Feed"
         right={
           <button className="chip" aria-pressed={voice} onClick={toggleVoice}>
-            {voice ? 'Voce attiva' : 'Ascolta'}
+            {loading ? 'Carico…' : voice ? 'Voce attiva' : 'Ascolta'}
           </button>
         }
       />
+      {note && (
+        <p className="hint" role="status">
+          {note}
+        </p>
+      )}
       <div className="progress" aria-hidden="true">
         {Array.from({ length: lesson.feed.length + 1 }, (_, i) => (
           <i key={i} className={i <= current ? 'on' : ''} />

@@ -67,6 +67,7 @@ export type ProviderId = 'gemini' | 'groq' | 'openrouter'
 export interface Settings {
   theme: ThemeId
   sound: boolean
+  voice: 'ai' | 'sistema' // voce di Cosmo: AI di Gemini oppure quella del telefono
   keys: Partial<Record<ProviderId, string>>
   models: Partial<Record<ProviderId, string>> // vuoto = scelta automatica
   preferred: ProviderId
