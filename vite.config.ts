@@ -12,6 +12,7 @@ const csp = [
   'connect-src \'self\' https://generativelanguage.googleapis.com https://api.groq.com https://openrouter.ai',
   "worker-src 'self'",
   "manifest-src 'self'",
+  "media-src 'self' blob:",
   "base-uri 'none'",
   "form-action 'none'",
   "object-src 'none'",

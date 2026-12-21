@@ -104,6 +104,18 @@ export function ThemePicker({ value, onPick }: { value: ThemeId; onPick: (theme:
 }
 
 /** Piccola esplosione di stelle: parte una volta quando compare. */
+/** "Come andava fatto": testo con eventuale codice tra ``` mostrato a parte. */
+export function Ideal({ text }: { text: string }) {
+  return (
+    <div className="ideal">
+      <h3>Come andava fatto</h3>
+      {text.split('```').map((part, i) =>
+        i % 2 ? <pre key={i}>{part.replace(/^[\w+-]*\n/, '').trim()}</pre> : part.trim() && <p key={i}>{part.trim()}</p>,
+      )}
+    </div>
+  )
+}
+
 export function Burst() {
   return (
     <span className="burst" aria-hidden="true">

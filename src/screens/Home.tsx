@@ -2,6 +2,7 @@ import { useMemo, useState, useSyncExternalStore } from 'react'
 import type { CSSProperties, Dispatch, FormEvent, SetStateAction } from 'react'
 import { makePlan } from '../ai/content.ts'
 import { Cosmo } from '../Cosmo.tsx'
+import { VoiceField } from '../Dictate.tsx'
 import type { Mood } from '../Cosmo.tsx'
 import { dueCount, REVIEW_SIZE } from '../review.ts'
 import { dayKey, GOAL, rank, streak, todayXp, useStats } from '../stats.ts'
@@ -149,24 +150,28 @@ export function Home({ courses, settings, onChange, onPrefs }: Props) {
 
         <form onSubmit={create} className="search">
           <label htmlFor="skill">Cosa vuoi saper fare?</label>
-          <input
-            id="skill"
-            value={skill}
-            onChange={(e) => setSkill(e.target.value)}
-            placeholder="Basi di Java, fare il pane…"
-            enterKeyHint="go"
-            maxLength={120}
-          />
+          <VoiceField line value={skill} onText={setSkill} max={120}>
+            <input
+              id="skill"
+              value={skill}
+              onChange={(e) => setSkill(e.target.value)}
+              placeholder="Basi di Java, fare il pane…"
+              enterKeyHint="go"
+              maxLength={120}
+            />
+          </VoiceField>
           <details className="source">
             <summary>{source.trim() ? 'Appunti aggiunti' : 'Hai degli appunti? Usali come fonte'}</summary>
-            <textarea
-              value={source}
-              onChange={(e) => setSource(e.target.value)}
-              rows={6}
-              maxLength={SOURCE_MAX}
-              placeholder="Incolla un testo, gli appunti di una lezione o una scheda: il percorso partirà da lì."
-              aria-label="Appunti"
-            />
+            <VoiceField value={source} onText={setSource} max={SOURCE_MAX}>
+              <textarea
+                value={source}
+                onChange={(e) => setSource(e.target.value)}
+                rows={6}
+                maxLength={SOURCE_MAX}
+                placeholder="Incolla o detta un testo, gli appunti di una lezione o una scheda: il percorso partirà da lì."
+                aria-label="Appunti"
+              />
+            </VoiceField>
             <small>{source.length} di {SOURCE_MAX} caratteri</small>
           </details>
           <fieldset>

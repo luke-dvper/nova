@@ -595,6 +595,19 @@ pre {
 .swipe span { min-height: 1.5rem; color: var(--lit); font-weight: 700; }
 .chosen { list-style-position: inside; min-height: 3rem; display: flex; flex-direction: column; gap: 0.4rem; border-bottom: 1px dashed var(--edge); padding-bottom: 0.75rem; }
 .chosen button { width: calc(100% - 2rem); text-align: left; }
+/* dettatura vocale */
+.voice-field { position: relative; flex: 1; min-width: 0; }
+.voice-field > textarea, .voice-field > input { padding-right: 3.4rem; }
+.voice-field .mic { position: absolute; right: 4px; bottom: 4px; width: 44px; height: 44px; color: var(--dim); }
+.voice-field.line .mic { top: 50%; bottom: auto; translate: 0 -50%; }
+.mic svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.mic.listening { color: var(--accent-ink); background: var(--accent); animation: listen 1.4s ease-out infinite; }
+@keyframes listen { 0% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 55%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+.voice-note { display: block; margin-top: 0.3rem; color: var(--dim); }
+.ideal { margin-top: 0.4rem; padding: 0.8rem 1rem; border: 1.5px dashed var(--lit); border-radius: 14px; background: color-mix(in oklab, var(--lit) 8%, var(--bg)); }
+.ideal h3 { font-size: 1rem; margin-bottom: 0.3rem; }
+.ideal p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ideal pre { margin-top: 0.4rem; }
 .sentence { line-height: 1.5; overflow-wrap: anywhere; }
 .game > div.feedback { padding: 1rem; border-radius: 22px; border: 1.5px solid var(--good); background: color-mix(in oklab, var(--good) 10%, var(--bg)); gap: 0.6rem; }
 .game > div.feedback.bad { border-color: var(--bad); background: color-mix(in oklab, var(--bad) 10%, var(--bg)); }

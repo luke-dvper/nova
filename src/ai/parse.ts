@@ -120,14 +120,14 @@ export function parseTest(data: unknown, stageCount: number): TestQuestion[] {
   return different
 }
 
-export interface Grade { score: number; feedback: string }
+export interface Grade { score: number; feedback: string; ideal: string } // ideal: come andava risposto
 
 export function parseGrades(data: unknown, count: number): Grade[] {
   const grades = list(obj(data).grades).map((g) => {
     let score = Math.max(0, Number(obj(g).score) || 0)
     // alcuni modelli rispondono in decimi o in percentuale nonostante la richiesta
     if (score > 1) score /= score > 10 ? 100 : 10
-    return { score: Math.min(1, score), feedback: str(obj(g).feedback) }
+    return { score: Math.min(1, score), feedback: str(obj(g).feedback), ideal: str(obj(g).ideal) }
   })
   if (grades.length !== count) throw new Error('Correzione incompleta')
   return grades

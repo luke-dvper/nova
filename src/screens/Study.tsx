@@ -5,10 +5,11 @@ import { askTutor, gradeAnswers } from '../ai/content.ts'
 import type { Message } from '../ai/content.ts'
 import type { Grade } from '../ai/parse.ts'
 import { Cosmo } from '../Cosmo.tsx'
+import { VoiceField } from '../Dictate.tsx'
 import { afterReview } from '../review.ts'
 import { play } from '../sound.ts'
 import { award, dayKey } from '../stats.ts'
-import { hasKey, NeedKey, Status, Top, useTask } from '../ui.tsx'
+import { hasKey, Ideal, NeedKey, Status, Top, useTask } from '../ui.tsx'
 
 const backTo = ({ course, index }: StageProps) => `#/c/${course.id}/${index}`
 
@@ -99,7 +100,9 @@ export function Challenge(props: StageProps) {
           <li key={i}>{c}</li>
         ))}
       </ul>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} placeholder="Scrivi o incolla qui il tuo lavoro" maxLength={6000} />
+      <VoiceField value={text} onText={setText} max={6000}>
+        <textarea value={text} onChange={(e) => setText(e.target.value)} rows={9} placeholder="Scrivi, incolla o detta qui il tuo lavoro" maxLength={6000} aria-label="Il tuo lavoro" />
+      </VoiceField>
       {!hasKey(settings) && <NeedKey />}
       <button className="primary" onClick={check} disabled={!text.trim() || !!task.busy || !hasKey(settings)}>
         Correggi
@@ -109,6 +112,7 @@ export function Challenge(props: StageProps) {
         <div className="block">
           <h2>{Math.round(grade.score * 10)} su 10</h2>
           <p>{grade.feedback}</p>
+          {grade.ideal && <Ideal text={grade.ideal} />}
         </div>
       )}
     </div>
@@ -158,7 +162,9 @@ export function Tutor(props: StageProps) {
       <Status task={task} />
       {!hasKey(settings) && <NeedKey />}
       <form onSubmit={send} className="composer">
-        <input value={text} onChange={(e) => setText(e.target.value)} placeholder="La tua domanda" aria-label="La tua domanda" />
+        <VoiceField line value={text} onText={setText}>
+          <input value={text} onChange={(e) => setText(e.target.value)} placeholder="La tua domanda" aria-label="La tua domanda" />
+        </VoiceField>
         <button className="primary" disabled={!text.trim() || !!task.busy || !hasKey(settings)}>
           Invia
         </button>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { StageProps } from '../App.tsx'
 import { Cosmo } from '../Cosmo.tsx'
-import { play } from '../sound.ts'
+import { play, unlockAudio } from '../sound.ts'
 import type { FeedCard } from '../types.ts'
 import { Star, Top } from '../ui.tsx'
 
@@ -11,6 +11,7 @@ function speak(card: FeedCard | undefined) {
   if (!('speechSynthesis' in window)) return
   speechSynthesis.cancel()
   if (!card) return
+  unlockAudio() // anche la voce tace con l'interruttore silenzioso, se non si cambia categoria
   const utterance = new SpeechSynthesisUtterance(`${card.title}. ${card.body}`)
   utterance.lang = 'it-IT'
   const voice = speechSynthesis.getVoices().find((v) => v.lang.startsWith('it'))

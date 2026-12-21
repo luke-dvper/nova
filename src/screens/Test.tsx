@@ -3,6 +3,7 @@ import type { UpdateCourse } from '../App.tsx'
 import { gradeAnswers, makeTest } from '../ai/content.ts'
 import type { Grade } from '../ai/parse.ts'
 import { Cosmo } from '../Cosmo.tsx'
+import { VoiceField } from '../Dictate.tsx'
 import { saveDiploma } from '../diploma.ts'
 import '../diploma.css'
 import { sameQuestion } from '../rounds.ts'
@@ -10,7 +11,7 @@ import { gradeTest, PASS_VOTE, shuffle, shuffleChoice } from '../scoring.ts'
 import { play } from '../sound.ts'
 import { award } from '../stats.ts'
 import type { Course, Settings, TestQuestion } from '../types.ts'
-import { Burst, CountUp, hasKey, NeedKey, Star, Status, Top, useTask } from '../ui.tsx'
+import { Burst, CountUp, hasKey, Ideal, NeedKey, Star, Status, Top, useTask } from '../ui.tsx'
 
 type Given = number | string
 interface Report { vote: number; weak: number[]; grades: Grade[] }
@@ -50,10 +51,10 @@ export function FinalTest({ course, settings, update }: { course: Course; settin
       const openGrades = toGrade.length ? await gradeAnswers(settings, course.skill, toGrade.map(({ i, ...rest }) => rest)) : []
       const grades: Grade[] = questions.map((q, i) =>
         q.type === 'choice'
-          ? { score: answers[i] === q.answer ? 1 : 0, feedback: q.why }
+          ? { score: answers[i] === q.answer ? 1 : 0, feedback: q.why, ideal: '' }
           : answers[i] && String(answers[i]).trim()
             ? openGrades[toGrade.findIndex((o) => o.i === i)]
-            : { score: 0, feedback: 'Nessuna risposta.' },
+            : { score: 0, feedback: 'Nessuna risposta.', ideal: q.rubric },
       )
       const { vote, weak } = gradeTest(questions.map((q, i) => ({ stage: q.stage, type: q.type, score: grades[i].score })))
       setReport({ vote, weak, grades })
@@ -141,6 +142,7 @@ export function FinalTest({ course, settings, update }: { course: Course; settin
               </p>
             )}
             <p>{report.grades[i].feedback}</p>
+            {q.type === 'open' && report.grades[i].ideal && <Ideal text={report.grades[i].ideal} />}
           </article>
         ))}
         <button className="primary" onClick={start} disabled={!!task.busy}>
@@ -199,15 +201,16 @@ export function FinalTest({ course, settings, update }: { course: Course; settin
           ))}
         </div>
       ) : (
-        <textarea
-          key={at}
-          rows={8}
-          value={String(value ?? '')}
-          onChange={(e) => set(e.target.value)}
-          placeholder="Rispondi con parole tue"
-          aria-label="La tua risposta"
-          maxLength={3000}
-        />
+        <VoiceField key={at} value={String(value ?? '')} onText={set} max={3000}>
+          <textarea
+            rows={8}
+            value={String(value ?? '')}
+            onChange={(e) => set(e.target.value)}
+            placeholder="Rispondi con parole tue"
+            aria-label="La tua risposta"
+            maxLength={3000}
+          />
+        </VoiceField>
       )}
       <div className="pair-buttons">
         <button onClick={() => setAt(at - 1)} disabled={at === 0 || !!task.busy}>

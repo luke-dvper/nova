@@ -13,16 +13,54 @@ const NOTES: Record<Sound, Note[]> = {
   slide: [[880, 0, 0.09, 0.025, 440]],
 }
 
+const LOUDNESS = 3.2 // le note erano troppo piano per uscire dall'altoparlante del telefono
+
 let enabled = true
 let context: AudioContext | undefined
+let out: AudioNode | undefined
+let keepAlive: HTMLAudioElement | undefined
+
+/** Mezzo secondo di silenzio in formato WAV, per i vecchi iPhone senza audioSession. */
+function silence(): string {
+  const bytes = new Uint8Array(44 + 8000)
+  const v = new DataView(bytes.buffer)
+  const text = (at: number, s: string) => [...s].forEach((c, i) => v.setUint8(at + i, c.charCodeAt(0)))
+  text(0, 'RIFF'); v.setUint32(4, 36 + 8000, true); text(8, 'WAVE'); text(12, 'fmt ')
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true)
+  v.setUint32(24, 8000, true); v.setUint32(28, 16000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true)
+  text(36, 'data'); v.setUint32(40, 8000, true)
+  return URL.createObjectURL(new Blob([bytes], { type: 'audio/wav' }))
+}
+
+/** Su iPhone i suoni del sito tacciono con l'interruttore silenzioso: si chiede la categoria "riproduzione". */
+export function unlockAudio() {
+  const session = (navigator as Navigator & { audioSession?: { type: string } }).audioSession
+  if (session) {
+    session.type = 'playback'
+    return
+  }
+  if (!/iPhone|iPad|iPod/.test(navigator.userAgent) || keepAlive) return
+  keepAlive = new Audio(silence())
+  keepAlive.loop = true
+  keepAlive.play().catch(() => {})
+}
 
 export const setSound = (on: boolean) => {
   enabled = on
+  if (!on) keepAlive?.pause()
+  else if (keepAlive?.paused) keepAlive.play().catch(() => {})
 }
 
 export function play(name: Sound) {
   if (!enabled || typeof AudioContext === 'undefined') return
-  context ??= new AudioContext()
+  if (!context) {
+    context = new AudioContext()
+    // un compressore evita che le note più forti distorcano
+    const limiter = context.createDynamicsCompressor()
+    limiter.connect(context.destination)
+    out = limiter
+    unlockAudio()
+  }
   // Safari sospende l'audio finché non c'è un tocco
   if (context.state !== 'running') context.resume().catch(() => {})
   const now = context.currentTime
@@ -33,9 +71,9 @@ export function play(name: Sound) {
     osc.frequency.setValueAtTime(freq, now + delay)
     if (end) osc.frequency.exponentialRampToValueAtTime(end, now + delay + length)
     gain.gain.setValueAtTime(0.0001, now + delay)
-    gain.gain.exponentialRampToValueAtTime(volume, now + delay + 0.012)
+    gain.gain.exponentialRampToValueAtTime(Math.min(volume * LOUDNESS, 0.5), now + delay + 0.012)
     gain.gain.exponentialRampToValueAtTime(0.0001, now + delay + length)
-    osc.connect(gain).connect(context.destination)
+    osc.connect(gain).connect(out!)
     osc.start(now + delay)
     osc.stop(now + delay + length + 0.02)
   }

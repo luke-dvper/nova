@@ -33,6 +33,17 @@ const PREFERENCE: Record<'groq' | 'openrouter', RegExp[]> = {
   openrouter: [/^openrouter\/free$/, /gpt-oss-120b/, /llama/, /qwen/, /deepseek/, /gemma/],
 }
 
+/** Per correzioni e chat: prima i modelli più veloci (Gemini "lite", Llama su Groq). */
+export function fastOrder(provider: ProviderId, ids: string[]): string[] {
+  if (provider === 'gemini') return [...ids.filter((id) => id.includes('lite')), ...ids.filter((id) => !id.includes('lite'))]
+  if (provider !== 'groq') return ids
+  const speed = (id: string) => {
+    const i = [/llama-3\.3-70b/, /llama/, /qwen/].findIndex((re) => re.test(id))
+    return i < 0 ? 9 : i
+  }
+  return [...ids].sort((a, b) => speed(a) - speed(b))
+}
+
 /** Ordina i modelli disponibili dal più adatto al meno adatto. */
 export function rankModels(provider: ProviderId, ids: string[]): string[] {
   if (provider === 'gemini') {
@@ -103,13 +114,18 @@ async function complete(
   messages: Message[],
   json: boolean,
   signal?: AbortSignal,
+  fast = false,
 ): Promise<string> {
   const { base } = PROVIDERS[provider]
   if (provider === 'gemini') {
     const data = await request(`${base}/models/${model}:generateContent`, provider, key, {
       systemInstruction: { parts: [{ text: system }] },
       contents: messages.map((m) => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.text }] })),
-      generationConfig: json ? { responseMimeType: 'application/json' } : undefined,
+      generationConfig: {
+        responseMimeType: json ? 'application/json' : undefined,
+        // Gemini 2.5 "pensa" prima di rispondere: per correggere basta e avanza senza
+        thinkingConfig: fast && /^gemini-2\.5-flash/.test(model) ? { thinkingBudget: 0 } : undefined,
+      },
     }, signal)
     const parts: any[] = data.candidates?.[0]?.content?.parts ?? []
     return parts.filter((p) => !p.thought).map((p) => p.text ?? '').join('')
@@ -135,6 +151,7 @@ export async function ask<T>(
   messages: Message[],
   parse: (text: string) => T,
   json = true,
+  fast = false,
 ): Promise<T> {
   const order = [settings.preferred, ...PROVIDER_IDS.filter((p) => p !== settings.preferred)]
   const available = order.filter((p) => settings.keys[p])
@@ -161,11 +178,11 @@ export async function ask<T>(
           ranked = [] // l'elenco non risponde, ma il modello scelto può funzionare
         }
       }
-      const candidates = [...new Set([...(chosen ? [chosen] : []), ...ranked])].slice(0, 3)
+      const candidates = [...new Set([...(chosen ? [chosen] : []), ...(fast ? fastOrder(provider, ranked) : ranked)])].slice(0, 3)
       if (!candidates.length) problems.push(`${PROVIDERS[provider].name}: nessun modello gratuito disponibile`)
       for (const model of candidates) {
         try {
-          return parse(await complete(provider, key, model, system, messages, json, stop.signal))
+          return parse(await complete(provider, key, model, system, messages, json, stop.signal, fast))
         } catch (error) {
           problems.push(`${PROVIDERS[provider].name} (${model}): ${explain(error)}`)
           if (stop.signal.aborted || (error instanceof HttpError && (error.status === 401 || error.status === 403))) break

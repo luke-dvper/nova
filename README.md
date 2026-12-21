@@ -5,6 +5,8 @@ App personale per imparare qualsiasi abilità: scrivi cosa vuoi saper fare e ott
 - **Come impari:** percorso veloce (3 o 4 stelle) o approfondito (fino a 14), tono informale o professionale, e se vuoi parti dai tuoi appunti.
 - **Ripasso intelligente:** le domande che sbagli e le flashcard tornano al momento giusto, a intervalli crescenti.
 - **Serie e gradi:** punti, giorni di fila e obiettivo giornaliero.
+- **Correzione rapida:** le sfide e le risposte aperte vengono corrette in pochi secondi e ti mostrano come andava risposto.
+- **Dettatura vocale:** il microfono nei campi di testo scrive quello che dici.
 - **Diploma stellare:** superato il test, salvi un'immagine da condividere.
 - **Cinque temi** (Orbita, Nebulosa, Vuoto, Giorno, Carta), cielo con costellazioni vere e Cosmo, l'astronauta che ti accompagna. Piccoli suoni, spegnibili.
 

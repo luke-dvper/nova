@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { extractJson, parseGrades, parseLesson, parsePlan, parseTest } from './ai/parse.ts'
-import { rankModels } from './ai/providers.ts'
+import { fastOrder, rankModels } from './ai/providers.ts'
 import { demoCourse } from './demo.ts'
 import { afterGame, afterReview, dueCount, grade, miss } from './review.ts'
 import { pickRounds, questionKey, sameQuestion, unique } from './rounds.ts'
@@ -157,4 +157,12 @@ test('backup: id doppi nello stesso file, punti da dati sporchi', () => {
   const [one] = [demoCourse]
   assert.equal(readBackup(JSON.stringify({ courses: [one, { ...one, skill: 'Altro' }] })).length, 1)
   assert.deepEqual(parseStats({ xp: 'x', days: { '2026-01-01': 5, cattivo: 3, '2026-01-02': -1 } }), { xp: 0, days: { '2026-01-01': 5 } })
+})
+
+test('correzione: modelli veloci per primi, risposta giusta letta dal JSON', () => {
+  assert.deepEqual(fastOrder('gemini', ['gemini-2.5-flash', 'gemini-2.5-flash-lite']), ['gemini-2.5-flash-lite', 'gemini-2.5-flash'])
+  assert.equal(fastOrder('groq', ['openai/gpt-oss-120b', 'llama-3.3-70b-versatile'])[0], 'llama-3.3-70b-versatile')
+  const [g] = parseGrades({ grades: [{ score: 0.4, feedback: 'quasi', ideal: 'System.out.println("Ciao");' }] }, 1)
+  assert.equal(g.ideal, 'System.out.println("Ciao");')
+  assert.equal(parseGrades({ grades: [{ score: 1 }] }, 1)[0].ideal, '')
 })
