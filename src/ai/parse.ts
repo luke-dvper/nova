@@ -1,6 +1,6 @@
 // Tutto quello che arriva dall'AI (o da un file di backup) passa da qui prima di essere mostrato.
 import { unique as distinct } from '../rounds.ts'
-import type { CardKind, Choice, Depth, Lesson, Stage, TestQuestion } from '../types.ts'
+import type { CardKind, Choice, Depth, Lesson, Note, Slide, Stage, TestQuestion } from '../types.ts'
 
 type Obj = Record<string, unknown>
 
@@ -131,4 +131,21 @@ export function parseGrades(data: unknown, count: number): Grade[] {
   })
   if (grades.length !== count) throw new Error('Correzione incompleta')
   return grades
+}
+
+/** Appunti: accetta l'elenco o l'oggetto {notes:[...]} dell'AI. */
+export function parseNotes(data: unknown): Note[] {
+  const items = Array.isArray(data) ? data : list(obj(data).notes)
+  return items
+    .map((x) => ({ heading: str(obj(x).heading), text: str(obj(x).text), points: strs(obj(x).points).slice(0, 8), code: str(obj(x).code) || undefined }))
+    .filter((n) => n.heading && (n.text || n.points.length))
+    .slice(0, 30)
+}
+
+export function parseSlides(data: unknown): Slide[] {
+  const items = Array.isArray(data) ? data : list(obj(data).slides)
+  return items
+    .map((x) => ({ title: str(obj(x).title), bullets: strs(obj(x).bullets).slice(0, 6), code: str(obj(x).code) || undefined, speaker: str(obj(x).speaker) || undefined }))
+    .filter((s) => s.title)
+    .slice(0, 40)
 }

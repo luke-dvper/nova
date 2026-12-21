@@ -16,6 +16,8 @@ export interface Fill { sentence: string; answer: string; options: string[] }
 export interface Flashcard { front: string; back: string }
 export interface Challenge { task: string; criteria: string[] }
 export interface Section { heading: string; text: string }
+export interface Note { heading: string; text: string; points: string[]; code?: string }
+export interface Slide { title: string; bullets: string[]; code?: string; speaker?: string }
 
 export interface Lesson {
   feed: FeedCard[]
@@ -34,6 +36,8 @@ export interface Stage {
   title: string
   goal: string
   lesson?: Lesson
+  notes?: Note[] // appunti chiari, rifatti con Cosmo
+  slides?: Slide[] // slide rifatte con Cosmo; senza, si ricavano dagli appunti
   best?: number
   seen?: Record<string, number> // quante volte è uscita ogni domanda
 }

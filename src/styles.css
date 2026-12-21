@@ -661,6 +661,31 @@ pre {
 .paper section { margin: 0; gap: 0.4rem; }
 .paper ol, .paper ul { padding-left: 1.2rem; }
 
+/* appunti, slide */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.notes .paper h1 { font-size: 1.35rem; }
+.notes .note h2 { font-size: 1.2rem; }
+.note { display: flex; flex-direction: column; gap: 0.5rem; padding-top: 0.9rem; border-top: 1px solid var(--edge); }
+.note:first-of-type { padding-top: 0; border-top: 0; }
+.points { display: flex; flex-direction: column; gap: 0.25rem; padding-left: 1.2rem; }
+.points li::marker { color: var(--lit); }
+.note-tools { display: flex; gap: 0.5rem; }
+.ask { display: flex; flex-direction: column; gap: 0.6rem; padding: 0.8rem; border: 1.5px dashed var(--edge); border-radius: 16px; }
+.add-notes { display: flex; flex-direction: column; gap: 0.6rem; }
+.bar { height: 4px; border-radius: 2px; background: var(--edge); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--lit); transition: width 0.3s var(--ease); }
+.deck { display: flex; flex-direction: column; gap: 0.9rem; justify-content: center; min-height: 22rem; padding: 1.5rem 1.25rem; border: 1.5px solid var(--edge); border-radius: 22px; background: var(--surface); touch-action: pan-y; user-select: none; animation: deck-in 0.35s var(--ease) both; }
+.deck h2 { font: 800 1.6rem/1.15 var(--display); overflow-wrap: anywhere; }
+.deck ul { display: flex; flex-direction: column; gap: 0.6rem; padding-left: 1.2rem; font-size: 1.1rem; line-height: 1.35; }
+.deck li::marker { color: var(--lit); }
+.deck pre { font-size: 0.85rem; }
+.deck.cover { align-items: flex-start; }
+.deck.cover h2 { font-size: 2.1rem; }
+.deck.cover ul { list-style: none; padding: 0; color: var(--dim); }
+.speaker { padding: 0.8rem 1rem; border-radius: 14px; background: var(--surface); color: var(--dim); }
+.print-only { display: none; }
+@keyframes deck-in { from { opacity: 0; translate: 16px 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .comet { display: none; }
@@ -675,4 +700,9 @@ pre {
   .paper { padding: 0; border: 0; background: none; }
   pre { background: #f0f0f0; white-space: pre-wrap; }
   h2 { font-size: 13pt; break-after: avoid; }
+  .no-print { display: none !important; }
+  .print-only { display: block; }
+  .deck-page { break-after: page; padding: 2rem 0; }
+  .deck-page h2 { font-size: 22pt; margin-bottom: 1rem; }
+  .deck-page ul { font-size: 15pt; display: flex; flex-direction: column; gap: 0.5rem; }
 }

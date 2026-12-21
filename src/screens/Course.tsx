@@ -82,8 +82,11 @@ export function CoursePath({ course }: { course: Course }) {
 const ACTIVITIES = [
   ['feed', 'Scorri il feed', 'Schede brevi, anche lette ad alta voce', 'M7 4h10v16H7zM4 7v10M20 7v10'],
   ['esempi', 'Guarda gli esempi', 'Passo dopo passo', 'M9 6h11M9 12h11M9 18h11M4 6h.5M4 12h.5M4 18h.5'],
+  ['appunti', 'Appunti chiari', 'Cosmo li modifica o li spiega in altro modo', 'M6 3h12v18H6zM9 8h6M9 12h6M9 16h3'],
+  ['slide', 'Slide', 'Da scorrere o da presentare', 'M3 5h18v11H3zM8 21h8M12 16v5'],
   ['giochi', 'Gioca', 'Accende la stella con almeno il 60%', 'M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6-5.4-3-5.4 3 1.2-6L3.4 9.3l6-.7z'],
   ['carte', 'Ripassa con le flashcard', 'Gira la carta e valutati', 'M8 8h12v12H8zM16 8V4H4v12h4'],
+  ['spiega', 'Spiega a Cosmo', 'Il metodo per capire davvero', 'M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11zM10 21h4'],
   ['sfida', 'Accetta la sfida', 'Una prova pratica corretta da Cosmo', 'M5 21V4M5 4h13l-3 4 3 4H5'],
   ['tutor', 'Chiedi a Cosmo', 'Fai domande su questa tappa', 'M4 5h16v11H10l-5 4v-4H4z'],
   ['riepilogo', 'Riepilogo in PDF', 'Da salvare sul telefono', 'M6 3h9l4 4v14H6zM15 3v4h4M12 11v6M9 14l3 3 3-3'],

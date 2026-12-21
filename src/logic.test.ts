@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { extractJson, parseGrades, parseLesson, parsePlan, parseTest } from './ai/parse.ts'
 import { fastOrder, rankModels } from './ai/providers.ts'
+import { deriveNotes, deriveSlides } from './notes.ts'
+import { parseNotes, parseSlides } from './ai/parse.ts'
 import { demoCourse } from './demo.ts'
 import { afterGame, afterReview, dueCount, grade, miss } from './review.ts'
 import { pickRounds, questionKey, sameQuestion, unique } from './rounds.ts'
@@ -165,4 +167,15 @@ test('correzione: modelli veloci per primi, risposta giusta letta dal JSON', () 
   const [g] = parseGrades({ grades: [{ score: 0.4, feedback: 'quasi', ideal: 'System.out.println("Ciao");' }] }, 1)
   assert.equal(g.ideal, 'System.out.println("Ciao");')
   assert.equal(parseGrades({ grades: [{ score: 1 }] }, 1)[0].ideal, '')
+})
+
+test('appunti e slide: lettura dall AI e ricavo dalla spiegazione', () => {
+  assert.equal(parseNotes({ notes: [{ heading: 'A', text: 'x' }, { heading: '', text: 'y' }, { heading: 'B', points: ['p'] }] }).length, 2)
+  assert.equal(parseNotes('rotto').length, 0)
+  assert.equal(parseSlides([{ title: 'T', bullets: ['a', '', 'b'] }])[0].bullets.length, 2)
+  const stage = { title: 'S', goal: 'G', lesson: { summary: [{ heading: 'H', text: 'Uno. Due! Tre? Quattro. Cinque.' }] } } as never
+  const notes = deriveNotes(stage)
+  assert.deepEqual(notes[0].points, ['Tre?', 'Quattro.', 'Cinque.'])
+  const slides = deriveSlides('Skill', stage, notes)
+  assert.deepEqual(slides.map((s) => s.title), ['Skill', 'H', 'Da ricordare'])
 })

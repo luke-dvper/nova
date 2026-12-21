@@ -1,5 +1,5 @@
 // ponytail: tutto in localStorage (circa 5 MB, decine di percorsi); passare a IndexedDB se si riempie.
-import { parseLesson, parseTest } from './ai/parse.ts'
+import { parseLesson, parseNotes, parseSlides, parseTest } from './ai/parse.ts'
 import { PROVIDER_IDS } from './ai/providers.ts'
 import { THEMES } from './theme.ts'
 import type { Course, Settings } from './types.ts'
@@ -80,7 +80,9 @@ export function readBackup(text: string): Course[] {
           lesson = undefined
         }
         const seen = s.seen && typeof s.seen === 'object' ? s.seen : undefined
-        return { title: s.title, goal: String(s.goal ?? ''), best: Number(s.best) || undefined, lesson, seen }
+        const notes = parseNotes(s.notes)
+        const slides = parseSlides(s.slides)
+        return { title: s.title, goal: String(s.goal ?? ''), best: Number(s.best) || undefined, lesson, seen, notes: notes.length ? notes : undefined, slides: slides.length ? slides : undefined }
       })
     if (!stages.length) continue
     let demoTest

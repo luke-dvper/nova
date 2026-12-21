@@ -10,6 +10,7 @@ import { Games } from './screens/Games.tsx'
 import { Home } from './screens/Home.tsx'
 import { Review } from './screens/Review.tsx'
 import { Settings } from './screens/Settings.tsx'
+import { Notes, Slides, Teach } from './screens/Notes.tsx'
 import { Challenge, Examples, Flashcards, Summary, Tutor } from './screens/Study.tsx'
 import { FinalTest } from './screens/Test.tsx'
 import { loadCourses, loadSettings, saveCourses, saveSettings } from './store.ts'
@@ -32,6 +33,9 @@ const VIEWS = {
   carte: Flashcards,
   sfida: Challenge,
   tutor: Tutor,
+  appunti: Notes,
+  slide: Slides,
+  spiega: Teach,
   riepilogo: Summary,
 }
 
@@ -56,6 +60,8 @@ function refreshDemo(course: Course): Course {
     lesson: stage.lesson ?? course.stages[i]?.lesson,
     best: course.stages[i]?.best,
     seen: course.stages[i]?.seen,
+    notes: course.stages[i]?.notes,
+    slides: course.stages[i]?.slides,
   }))
   return { ...demoCourse, stages, tests: course.tests, asked: course.asked, memory: course.memory }
 }
