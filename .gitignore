@@ -1,0 +1,7 @@
+node_modules/
+dist/
+dev-dist/
+graphify-out/
+.env*
+.playwright-mcp/
+.claude/

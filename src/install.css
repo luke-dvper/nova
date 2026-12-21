@@ -1,0 +1,62 @@
+.install {
+  position: fixed;
+  inset: auto 0 calc(env(safe-area-inset-bottom) + 0.75rem);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  pointer-events: none;
+}
+.install > * { pointer-events: auto; }
+
+@keyframes install-in { from { opacity: 0; transform: translateY(16px) scale(0.98); } }
+
+.install-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(100%, 30rem);
+  padding: 0.9rem 0.9rem 0.9rem 1.1rem;
+  border: 1.5px solid color-mix(in oklab, var(--accent) 45%, var(--edge));
+  border-radius: 22px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 18px 44px rgb(0 0 0 / 0.45);
+  animation: install-in 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.install-body { flex: 1; display: flex; flex-direction: column; gap: 0.2rem; min-width: 0; }
+.install-body strong { font: 750 1.05rem var(--display); }
+.install-body span { font-size: 0.9rem; line-height: 1.4; color: var(--dim); }
+.install-body em { font-style: normal; color: var(--text); }
+.install-actions { display: flex; flex: none; gap: 0.5rem; }
+.install-actions .primary, .install-actions .secondary { min-height: 46px; padding-inline: 1rem; font-size: 0.95rem; }
+
+.install-share { display: inline-flex; align-items: center; gap: 0.25rem; color: var(--accent); font-weight: 650; vertical-align: bottom; }
+.install-share svg { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.install-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--edge);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--dim);
+  font: 700 0.82rem var(--display);
+  letter-spacing: 0.04em;
+  animation: install-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.install-offline i { width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); }
+
+@media (max-width: 26rem) {
+  .install-card:has(.install-actions) { flex-direction: column; align-items: stretch; }
+  .install-actions > * { flex: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .install-card, .install-offline { animation: none; }
+}
