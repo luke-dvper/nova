@@ -364,11 +364,11 @@ textarea { resize: vertical; }
 .depths strong { font: 750 1.1rem var(--display); }
 .depths small { color: var(--dim); }
 .depths button[aria-checked='true'] { --shelf: color-mix(in oklab, var(--accent) 58%, black); border-color: var(--accent); background: color-mix(in oklab, var(--accent) 16%, var(--bg)); }
-.depths button[aria-checked='true'] circle { fill: var(--lit); animation: ignite 0.5s var(--ease) both; }
+.depths button[aria-checked='true'] circle { fill: var(--lit); animation: glow 0.5s var(--ease) both; }
 .depths button[aria-checked='true'] polyline { stroke: var(--lit); }
 .depths circle:nth-of-type(2n) { animation-delay: 0.1s; }
 .depths circle:nth-of-type(3n) { animation-delay: 0.2s; }
-@keyframes ignite { from { opacity: 0.15; } }
+@keyframes glow { from { opacity: 0.15; } }
 
 .library { margin-top: 2rem; }
 .courses { list-style: none; display: flex; flex-direction: column; gap: 0.6rem; }
